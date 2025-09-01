@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL ALTER QUEST – Rise of the Table Wizard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Poppins:wght@300;400;600&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #00ffff;
+            --secondary-color: #ff00ff;
+            --accent-color: #ffff00;
+            --dark-bg: #0a0a0f;
+            --card-bg: rgba(20, 20, 35, 0.8);
+            --success-color: #00ff88;
+            --warning-color: #ff9900;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0a0a0f 0%, #1a1a3e 50%, #0a0a0f 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="%2300ffff" fill-opacity="0.03" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,122.7C672,117,768,139,864,133.3C960,128,1056,96,1152,90.7C1248,85,1344,107,1392,117.3L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>') no-repeat center;
+            background-size: cover;
+            z-index: -1;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* Screens */
+        .screen {
+            display: none;
+            min-height: 100vh;
+            padding: 2rem;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Intro Screen */
+        .intro-screen {
+            text-align: center;
+        }
+
+        .game-title {
+            font-family: 'Orbitron', monospace;
+            font-size: clamp(2rem, 5vw, 4rem);
+            font-weight: 900;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 2rem;
+            text-shadow: 0 0 30px rgba(0, 255, 255, 0.5);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { filter: drop-shadow(0 0 20px rgba(0, 255, 255, 0.5)); }
+            to { filter: drop-shadow(0 0 30px rgba(255, 0, 255, 0.8)); }
+        }
+
+        .story-text {
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin: 2rem auto;
+            line-height: 1.8;
+            color: #b8b8d1;
+        }
+
+        /* Buttons */
+        .btn {
+            font-family: 'Orbitron', monospace;
+            font-weight: 600;
+            padding: 1rem 2.5rem;
+            border: 2px solid var(--primary-color);
+            background: transparent;
+            color: var(--primary-color);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            margin: 1rem;
+            font-size: 1rem;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, var(--primary-color), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            color: var(--dark-bg);
+            background: var(--primary-color);
+            box-shadow: 0 0 30px var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        /* Cards */
+        .card-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            width: 100%;
+            margin: 2rem auto;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            border-radius: 15px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color), var(--accent-color));
+            border-radius: 15px;
+            opacity: 0;
+            z-index: -1;
+            transition: opacity 0.3s ease;
+        }
+
+        .card:hover::before {
+            opacity: 0.3;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 255, 255, 0.3);
+        }
+
+        .card.expanded {
+            grid-column: 1 / -1;
+        }
+
+        .card-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.2rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-content {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #d0d0e0;
+        }
+
+        .solution {
+            display: none;
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(0, 255, 136, 0.1);
+            border-left: 3px solid var(--success-color);
+            border-radius: 5px;
+        }
+
+        .solution.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .sql-code {
+            font-family: 'Roboto Mono', monospace;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 0.8rem;
+            border-radius: 5px;
+            margin: 0.5rem 0;
+            color: var(--accent-color);
+            font-size: 0.9rem;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            max-width: 800px;
+            margin: 2rem auto;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 0.5rem;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 30px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            border-radius: 15px;
+            width: 0%;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Orbitron', monospace;
+            font-weight: 600;
+            color: var(--dark-bg);
+        }
+
+        /* Rewards */
+        .reward-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: var(--card-bg);
+            border: 2px solid var(--accent-color);
+            border-radius: 20px;
+            padding: 3rem;
+            text-align: center;
+            z-index: 1000;
+            box-shadow: 0 0 50px rgba(255, 255, 0, 0.5);
+            transition: transform 0.3s ease;
+        }
+
+        .reward-popup.show {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .reward-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            animation: bounce 0.5s ease;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* Mission Input */
+        .mission-input {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--primary-color);
+            border-radius: 5px;
+            color: #ffffff;
+            font-family: 'Roboto Mono', monospace;
+            margin: 1rem 0;
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .mission-input:focus {
+            outline: none;
+            box-shadow: 0 0 10px var(--primary-color);
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(10, 10, 15, 0.9);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            border-bottom: 1px solid rgba(0, 255, 255, 0.3);
+        }
+
+        .xp-display {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.2rem;
+            color: var(--accent-color);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .card-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .header {
+                padding: 0.5rem 1rem;
+            }
+            
+            .game-title {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="xp-display">
+            <i class="fas fa-star"></i> XP: <span id="xp">0</span>
+        </div>
+        <div class="xp-display">
+            <i class="fas fa-key"></i> Keys: <span id="keys">0</span>
+        </div>
+    </div>
+
+    <!-- Intro Screen -->
+    <div class="screen intro-screen active" id="introScreen">
+        <h1 class="game-title">SQL ALTER QUEST</h1>
+        <h2 style="font-family: 'Orbitron', monospace; color: var(--secondary-color); margin-bottom: 2rem;">
+            Rise of the Table Wizard
+        </h2>
+        <p class="story-text">
+            You are the Table Wizard. To master the kingdom of data, you must learn ALTER TABLE spells. 
+            Each spell grants you power to reshape tables, add new columns, and bend data to your will. 
+            Begin your quest and unlock the secrets of SQL!
+        </p>
+        <button class="btn" onclick="startQuest()">
+            <i class="fas fa-play"></i> Start Quest
+        </button>
+    </div>
+
+    <!-- Learning Screen -->
+    <div class="screen" id="learningScreen">
+        <h2 style="font-family: 'Orbitron', monospace; font-size: 2rem; margin-bottom: 1rem;">
+            <i class="fas fa-book"></i> Learning Phase
+        </h2>
+        <div style="max-width: 800px; margin-bottom: 2rem; text-align: center;">
+            <h3 style="color: var(--primary-color); margin-bottom: 1rem;">📖 Definition:</h3>
+            <p style="font-size: 1.1rem; color: #d0d0e0;">
+                "ADD lets us give a table a brand-new pocket (column) without creating a new table."
+            </p>
+        </div>
+        
+        <div class="card-container" id="learningCards">
+            <!-- Learning cards will be inserted here -->
+        </div>
+        
+        <button class="btn" onclick="startPractice()" style="margin-top: 2rem;">
+            <i class="fas fa-dumbbell"></i> Begin Practice Missions
+        </button>
+    </div>
+
+    <!-- Practice Screen -->
+    <div class="screen" id="practiceScreen">
+        <h2 style="font-family: 'Orbitron', monospace; font-size: 2rem; margin-bottom: 1rem;">
+            <i class="fas fa-tasks"></i> Practice Missions
+        </h2>
+        
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar">0%</div>
+        </div>
+        
+        <div class="card-container" id="practiceCards">
+            <!-- Practice cards will be inserted here -->
+        </div>
+    </div>
+
+    <!-- Reward Popup -->
+    <div class="reward-popup" id="rewardPopup">
+        <div class="reward-icon" id="rewardIcon"></div>
+        <h3 id="rewardTitle"></h3>
+        <p id="rewardMessage"></p>
+        <button class="btn" onclick="closeReward()">Continue</button>
+    </div>
+
+    <script>
+        // Game state
+        let gameState = {
+            xp: 0,
+            keys: 0,
+            completedMissions: 0,
+            currentScreen: 'intro'
+        };
+
+        // Learning examples
+        const learningExamples = [
+            {
+                title: "Example 1: Add a column age to table students",
+                challenge: "Add a column named 'age' to the 'students' table.",
+                solution: "ALTER TABLE students ADD COLUMN age INT;",
+                explanation: "Just like adding a new pocket to your wizard robe, this spell adds an 'age' column to store numbers in the students table."
+            },
+            {
+                title: "Example 2: Add city (max 30 letters)",
+                challenge: "Add a column named 'city' that can hold up to 30 characters.",
+                solution: "ALTER TABLE students ADD COLUMN city VARCHAR(30);",
+                explanation: "This spell creates a 'city' pocket with space for 30 letters - perfect for storing city names in your data realm!"
+            },
+            {
+                title: "Example 3: Add dob (date of birth)",
+                challenge: "Add a column for date of birth to track when students were born.",
+                solution: "ALTER TABLE students ADD COLUMN dob DATE;",
+                explanation: "With this magical spell, you add a special 'dob' pocket that only accepts date values - like a time capsule for birth dates!"
+            },
+            {
+                title: "Example 4: Add email column but make it NOT NULL",
+                challenge: "Add an email column that must always have a value.",
+                solution: "ALTER TABLE students ADD COLUMN email VARCHAR(100) NOT NULL;",
+                explanation: "This powerful spell creates an 'email' pocket with a magical seal - it can never be empty! Every student must have an email."
+            },
+            {
+                title: "Example 5: Add salary with default value 5000",
+                challenge: "Add a salary column that automatically sets to 5000 if no value is given.",
+                solution: "ALTER TABLE employees ADD COLUMN salary DECIMAL(10,2) DEFAULT 5000;",
+                explanation: "This enchanted spell adds a 'salary' pocket with a default treasure of 5000 gold coins! If you don't specify a salary, it magically appears."
+            }
+        ];
+
+        // Practice missions
+        const practiceMissions = [
+            { challenge: "Add a column named grade to table students.", solution: "ALTER TABLE students ADD COLUMN grade VARCHAR(2);", explanation: "Adds a grade column for letter grades like 'A+', 'B', etc." },
+            { challenge: "Add a phone number column to the customers table.", solution: "ALTER TABLE customers ADD COLUMN phone VARCHAR(20);", explanation: "Creates a phone column to store customer contact numbers." },
+            { challenge: "Add a created_at timestamp to the orders table.", solution: "ALTER TABLE orders ADD COLUMN created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP;", explanation: "Adds a timestamp that automatically records when each order was created." },
+            { challenge: "Add an is_active boolean column to the users table.", solution: "ALTER TABLE users ADD COLUMN is_active BOOLEAN DEFAULT TRUE;", explanation: "Creates a boolean flag to track if a user is active, defaulting to true." },
+            { challenge: "Add a description column to the products table with a max of 500 characters.", solution: "ALTER TABLE products ADD COLUMN description VARCHAR(500);", explanation: "Adds a text field for product descriptions with a 500 character limit." },
+            { challenge: "Add a quantity column to the inventory table that must be positive.", solution: "ALTER TABLE inventory ADD COLUMN quantity INT CHECK (quantity > 0);", explanation: "Creates a quantity column with a constraint to ensure values are always positive." },
+            { challenge: "Add a last_login column to the accounts table.", solution: "ALTER TABLE accounts ADD COLUMN last_login DATETIME;", explanation: "Adds a datetime field to track when users last logged in." },
+            { challenge: "Add a price column to the items table with 2 decimal places.", solution: "ALTER TABLE items ADD COLUMN price DECIMAL(10,2);", explanation: "Creates a price column suitable for currency with 2 decimal places." },
+            { challenge: "Add a status column to the tasks table with default 'pending'.", solution: "ALTER TABLE tasks ADD COLUMN status VARCHAR(20) DEFAULT 'pending';", explanation: "Adds a status column that defaults to 'pending' for new tasks." },
+            { challenge: "Add a username column to the profiles table that cannot be empty.", solution: "ALTER TABLE profiles ADD COLUMN username VARCHAR(50) NOT NULL;", explanation: "Creates a required username column that must have a value." },
+            { challenge: "Add a category column to the books table.", solution: "ALTER TABLE books ADD COLUMN category VARCHAR(30);", explanation: "Adds a category column to classify books by genre or type." },
+            { challenge: "Add a rating column to the reviews table that allows decimal values.", solution: "ALTER TABLE reviews ADD COLUMN rating DECIMAL(3,1);", explanation: "Creates a rating column that can store values like 4.5 or 3.0." },
+            { challenge: "Add an expiration_date column to the coupons table.", solution: "ALTER TABLE coupons ADD COLUMN expiration_date DATE;", explanation: "Adds a date column to track when coupons expire." },
+            { challenge: "Add a priority column to the projects table with default 'medium'.", solution: "ALTER TABLE projects ADD COLUMN priority VARCHAR(10) DEFAULT 'medium';", explanation: "Creates a priority column that defaults to 'medium' for new projects." },
+            { challenge: "Add a tags column to the articles table for storing keywords.", solution: "ALTER TABLE articles ADD COLUMN tags TEXT;", explanation: "Adds a text column to store multiple tags or keywords for articles." },
+            { challenge: "Add a stock column to the warehouse table that cannot be negative.", solution: "ALTER TABLE warehouse ADD COLUMN stock INT NOT NULL DEFAULT 0;", explanation: "Creates a stock column that must be non-negative and defaults to 0." },
+            { challenge: "Add a department column to the employees table.", solution: "ALTER TABLE employees ADD COLUMN department VARCHAR(50);", explanation: "Adds a department column to organize employees by department." },
+            { challenge: "Add a version column to the software table with default 1.0.", solution: "ALTER TABLE software ADD COLUMN version VARCHAR(10) DEFAULT '1.0';", explanation: "Creates a version column that defaults to '1.0' for new software entries." },
+            { challenge: "Add a latitude column to the locations table.", solution: "ALTER TABLE locations ADD COLUMN latitude DECIMAL(10,8);", explanation: "Adds a precise latitude column for geographic coordinates." },
+            { challenge: "Add a color column to the products table with default 'black'.", solution: "ALTER TABLE products ADD COLUMN color VARCHAR(20) DEFAULT 'black';", explanation: "Creates a color column that defaults to 'black' for new products." },
+            { challenge: "Add a password_hash column to the users table for security.", solution: "ALTER TABLE users ADD COLUMN password_hash VARCHAR(255);", explanation: "Adds a column to store encrypted password hashes securely." },
+            { challenge: "Add a views column to the videos table starting at 0.", solution: "ALTER TABLE videos ADD COLUMN views INT DEFAULT 0;", explanation: "Creates a views counter that starts at 0 for new videos." },
+            { challenge: "Add a weight column to the packages table in kilograms.", solution: "ALTER TABLE packages ADD COLUMN weight DECIMAL(8,2);", explanation: "Adds a weight column suitable for storing package weights in kg." },
+            { challenge: "Add a language column to the settings table with default 'en'.", solution: "ALTER TABLE settings ADD COLUMN language VARCHAR(5) DEFAULT 'en';", explanation: "Creates a language column that defaults to 'en' (English)." },
+            { challenge: "Add a discount_percent column to the promotions table.", solution: "ALTER TABLE promotions ADD COLUMN discount_percent DECIMAL(5,2);", explanation: "Adds a column to store discount percentages like 15.50 or 20.00." },
+            { challenge: "Add a is_featured column to the products table.", solution: "ALTER TABLE products ADD COLUMN is_featured BOOLEAN DEFAULT FALSE;", explanation: "Creates a boolean flag to mark featured products, defaulting to false." },
+            { challenge: "Add a birthplace column to the persons table.", solution: "ALTER TABLE persons ADD COLUMN birthplace VARCHAR(100);", explanation: "Adds a column to store the birthplace of individuals." },
+            { challenge: "Add a max_speed column to the vehicles table.", solution: "ALTER TABLE vehicles ADD COLUMN max_speed INT;", explanation: "Creates a column to store the maximum speed of vehicles." },
+            { challenge: "Add a warranty_period column to the electronics table in months.", solution: "ALTER TABLE electronics ADD COLUMN warranty_period INT DEFAULT 12;", explanation: "Adds a warranty period column that defaults to 12 months." },
+            { challenge: "Add a last_modified column to the documents table.", solution: "ALTER TABLE documents ADD COLUMN last_modified TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP;", explanation: "Adds a timestamp that updates automatically when the document is modified." }
+        ];
+
+        // Initialize game
+        function startQuest() {
+            switchScreen('learningScreen');
+            loadLearningExamples();
+        }
+
+        function switchScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+            gameState.currentScreen = screenId;
+        }
+
+        function loadLearningExamples() {
+            const container = document.getElementById('learningCards');
+            container.innerHTML = '';
+            
+            learningExamples.forEach((example, index) => {
+                const card = createLearningCard(example, index);
+                container.appendChild(card);
+            });
+        }
+
+        function createLearningCard(example, index) {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.innerHTML = `
+                <div class="card-title">
+                    <i class="fas fa-book-open"></i>
+                    ${example.title}
+                </div>
+                <div class="card-content">
+                    <p><strong>📖 Challenge:</strong> ${example.challenge}</p>
+                    <div class="solution" id="solution-${index}">
+                        <p><strong>✅ Solution:</strong></p>
+                        <div class="sql-code">${example.solution}</div>
+                        <p><strong>💡 Explanation:</strong> ${example.explanation}</p>
+                    </div>
+                </div>
+            `;
+            
+            card.addEventListener('click', () => {
+                card.classList.toggle('expanded');
+                const solution = document.getElementById(`solution-${index}`);
+                solution.classList.toggle('show');
+            });
+            
+            return card;
+        }
+
+        function startPractice() {
+            switchScreen('practiceScreen');
+            loadPracticeMissions();
+        }
+
+        function loadPracticeMissions() {
+            const container = document.getElementById('practiceCards');
+            container.innerHTML = '';
+            
+            practiceMissions.forEach((mission, index) => {
+                const card = createPracticeCard(mission, index);
+                container.appendChild(card);
+            });
+        }
+
+        function createPracticeCard(mission, index) {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.innerHTML = `
+                <div class="card-title">
+                    <i class="fas fa-scroll"></i>
+                    Mission ${index + 1}
+                </div>
+                <div class="card-content">
+                    <p><strong>📖 Challenge:</strong> ${mission.challenge}</p>
+                    <textarea class="mission-input" placeholder="Write your SQL solution here..." id="input-${index}"></textarea>
+                    <button class="btn" onclick="showSolution(${index})" style="width: 100%;">
+                        <i class="fas fa-eye"></i> Show Solution
+                    </button>
+                    <div class="solution" id="practice-solution-${index}">
+                        <p><strong>✅ Solution:</strong></p>
+                        <div class="sql-code">${mission.solution}</div>
+                        <p><strong>💡 Explanation:</strong> ${mission.explanation}</p>
+                    </div>
+                </div>
+            `;
+            
+            return card;
+        }
+
+        function showSolution(index) {
+            const solution = document.getElementById(`practice-solution-${index}`);
+            solution.classList.toggle('show');
+            
+            if (solution.classList.contains('show') && !solution.dataset.completed) {
+                solution.dataset.completed = 'true';
+                completeMission();
+            }
+        }
+
+        function completeMission() {
+            gameState.completedMissions++;
+            gameState.xp += 10;
+            updateUI();
+            updateProgress();
+            
+            // Check for rewards
+            if (gameState.completedMissions % 10 === 0) {
+                if (gameState.completedMissions === 10) {
+                    showReward('🥈', 'Silver Chest Unlocked!', 'You\'ve completed 10 missions! A silver chest appears before you.');
+                    gameState.keys += 1;
+                } else if (gameState.completedMissions === 20) {
+                    showReward('🥇', 'Golden Chest Unlocked!', 'Amazing! 20 missions completed. A golden chest awaits!');
+                    gameState.keys += 2;
+                } else if (gameState.completedMissions === 30) {
+                    showReward('👑', 'Table Wizard Mastered!', 'Congratulations! You\'ve mastered ALTER TABLE spells. The kingdom of data is yours!');
+                    gameState.keys += 3;
+                }
+            } else {
+                showReward('🎉', '+10 XP Gained!', 'Your SQL powers grow stronger!');
+            }
+        }
+
+        function updateUI() {
+            document.getElementById('xp').textContent = gameState.xp;
+            document.getElementById('keys').textContent = gameState.keys;
+        }
+
+        function updateProgress() {
+            const progress = (gameState.completedMissions / practiceMissions.length) * 100;
+            const progressBar = document.getElementById('progressBar');
+            progressBar.style.width = progress + '%';
+            progressBar.textContent = Math.round(progress) + '%';
+        }
+
+        function showReward(icon, title, message) {
+            const popup = document.getElementById('rewardPopup');
+            document.getElementById('rewardIcon').textContent = icon;
+            document.getElementById('rewardTitle').textContent = title;
+            document.getElementById('rewardMessage').textContent = message;
+            popup.classList.add('show');
+            updateUI();
+        }
+
+        function closeReward() {
+            document.getElementById('rewardPopup').classList.remove('show');
+        }
+    </script>
+</body>
+</html>
